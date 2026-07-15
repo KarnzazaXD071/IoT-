@@ -1,0 +1,34 @@
+#include <SoftwareSerial.h>
+
+// ต่อสายไฟจากขา TX ของโมดูลเสียงเข้าขา 2 ของ Arduino
+// ต่อสายไฟจากขา RX ของโมดูลเสียงเข้าขา 3 ของ Arduino
+SoftwareSerial voiceModule(2, 3); 
+
+const int lightPin = 13; // ขาที่เอาไปต่อสั่งงาน รีเลย์ หรือ LED เปิด-ปิดไฟ
+
+void setup() {
+  Serial.begin(9600);        // เอาไว้เปิดดูสถานะในคอม
+  voiceModule.begin(9600);   // เริ่มเชื่อมต่อสื่อสารกับโมดูลเสียง
+  
+  pinMode(lightPin, OUTPUT);
+  digitalWrite(lightPin, LOW); // เริ่มต้นให้ไฟปิดอยู่
+}
+
+void loop() {
+  // 1. ตรวจสอบว่าโมดูลเสียงส่งอะไรมาไหม
+  if (voiceModule.available() > 0) {
+    char dataReceived = voiceModule.read(); // อ่านรหัสคำสั่ง
+    
+    // 2. ตรวจสอบเงื่อนไขตามรหัสที่เราตั้งไว้ในเฟิร์มแวร์ของโมดูล
+    if (dataReceived == '1') { 
+      // ถ้าโมดูลได้ยิน "Hey Uno" ตามด้วย "Turn on the light" มันจะส่งเลข '1' มา
+      digitalWrite(lightPin, HIGH); // สั่งเปิดไฟ
+      Serial.println("Arduino Action: ไฟเปิดแล้ว");
+    } 
+    else if (dataReceived == '0') { 
+      // ถ้าโมดูลได้ยิน "Hey Uno" ตามด้วย "Turn off the light" มันจะส่งเลข '0' มา
+      digitalWrite(lightPin, LOW);  // สั่งปิดไฟ
+      Serial.println("Arduino Action: ไฟปิดแล้ว");
+    }
+  }
+}
